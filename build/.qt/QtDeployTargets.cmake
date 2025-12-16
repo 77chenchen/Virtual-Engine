@@ -1,0 +1,2 @@
+set(__QT_DEPLOY_TARGET_engine_monitor_FILE /Users/wangqichen/Desktop/engine/build/engine_monitor)
+set(__QT_DEPLOY_TARGET_engine_monitor_TYPE EXECUTABLE)

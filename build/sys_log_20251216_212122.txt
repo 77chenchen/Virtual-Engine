@@ -1,0 +1,16 @@
+[5.23] ALERT: 单RPM传感故障
+[9.42] ALERT: 单EGT传感故障
+[14.62] Command: START
+[61.80] System triggered STOP sequence.
+[90.92] Command: START
+[130.22] System triggered STOP sequence.
+[139.53] Command: START
+[144.65] ALERT: 严重故障: 双发传感器失效
+[144.65] System triggered STOP sequence.
+[156.55] Command: START
+[159.97] ALERT: 严重超转 > 120%
+[159.97] System triggered STOP sequence.
+[174.77] ALERT: 全RPM传感故障
+[174.77] ALERT: 严重故障: 双发传感器失效
+[177.33] Command: START
+[177.33] System triggered STOP sequence.
