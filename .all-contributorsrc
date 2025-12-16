@@ -1,0 +1,25 @@
+{
+  "projectName": "Virtual-Engine",
+  "projectOwner": "77chenchen",
+  "repoType": "github",
+  "repoHost": "https://github.com",
+  "files": [
+    "README.md"
+  ],
+  "imageSize": 100,
+  "commit": true,
+  "commitConvention": "none",
+  "contributors": [
+    {
+      "login": "77chenchen",
+      "name": "Qichen Wang",
+      "avatar_url": "https://avatars.githubusercontent.com/u/179930678?v=4",
+      "profile": "https://github.com/77chenchen",
+      "contributions": [
+        "code"
+      ]
+    }
+  ],
+  "contributorsPerLine": 7,
+  "linkToUsage": false
+}
