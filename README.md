@@ -1,6 +1,6 @@
 #  Virtual Engine Performance Monitoring System (EICAS Simulator)
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
-[![All Contributors](https://img.shields.io/badge/all_contributors-1-orange.svg?style=flat-square)](#contributors-)
+[![All Contributors](https://img.shields.io/badge/all_contributors-2-orange.svg?style=flat-square)](#contributors-)
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 
 > A Qt-based virtual aircraft engine performance monitoring and fault simulation system  
@@ -86,6 +86,7 @@ Thanks goes to these wonderful people ([emoji key](https://allcontributors.org/d
   <tbody>
     <tr>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/77chenchen"><img src="https://avatars.githubusercontent.com/u/179930678?v=4?s=100" width="100px;" alt="Qichen Wang"/><br /><sub><b>Qichen Wang</b></sub></a><br /><a href="https://github.com/77chenchen/Virtual-Engine/commits?author=77chenchen" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/zsw"><img src="https://avatars.githubusercontent.com/u/1057222?v=4?s=100" width="100px;" alt="zsw"/><br /><sub><b>zsw</b></sub></a><br /><a href="https://github.com/77chenchen/Virtual-Engine/commits?author=zsw" title="Code">💻</a></td>
     </tr>
   </tbody>
 </table>
