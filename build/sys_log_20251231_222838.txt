@@ -1,0 +1,4 @@
+[2.19] Command: START
+[3.20] ALERT: DUAL N1 SENS FAIL
+[3.20] ALERT: CRITICAL: SENSORS FAIL
+[3.20] STOP Sequence Triggered

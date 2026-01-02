@@ -1005,11 +1005,6 @@ CMakeFiles/engine_monitor.dir/main.cpp.o: \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qabstractbutton.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QCheckBox \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qcheckbox.h \
-  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QTextEdit \
-  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qtextedit.h \
-  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qabstractscrollarea.h \
-  /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtextcursor.h \
-  /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtextformat.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QDateTime \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qdatetime.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qcalendar.h \
