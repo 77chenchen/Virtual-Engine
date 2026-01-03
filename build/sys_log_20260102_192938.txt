@@ -1,0 +1,4 @@
+[8.58] Command: START
+[27.03] ALERT: OVERSPEED > 105%
+[27.52] ALERT: OVERSPEED > 120%
+[27.52] STOP Sequence Triggered
