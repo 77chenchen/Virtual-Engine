@@ -1,0 +1,186 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{geometry}
+\geometry{a4paper,margin=2.2cm}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{float}
+
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue}
+
+% --- 关键修复：图片路径 + fancyhdr headheight ---
+\graphicspath{{image/}{images/}}
+\setlength{\headheight}{14pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{期末项目报告：虚拟发动机 EICAS}
+\rhead{\thepage}
+
+\setlist[itemize]{noitemsep,topsep=2pt,leftmargin=2em}
+\setlist[enumerate]{noitemsep,topsep=2pt,leftmargin=2em}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  xleftmargin=1em,
+  xrightmargin=1em
+}
+
+\title{\bfseries 虚拟发动机 EICAS 显示系统\\期末项目报告}
+\author{（张释文/学号:2451366）}
+\date{} % 不显示日期
+
+\begin{document}
+\maketitle
+
+\section{项目基本情况介绍}
+本项目实现一个虚拟发动机 EICAS（Engine Indicating and Crew Alerting System）显示系统。系统由 \textbf{发动机仿真内核} 与 \textbf{Win32/GDI+ 图形界面} 两部分组成，提供发动机启动/稳态/停机过程模拟、传感器读数与故障注入、告警生成与显示、飞行数据与系统日志记录等能力。界面包含左右两台发动机的 \textbf{N1} 与 \textbf{EGT} 四个圆形仪表、燃油量/燃油流量显示、启动/运行灯、相位提示条以及告警提示条。
+
+\section{整体设计思路}
+\subsection{顶层架构}
+系统采用“\textbf{仿真内核（EngineSim）} + \textbf{UI 渲染层（Win32/GDI+）}”的分层结构。仿真内核独立维护发动机状态、传感器、告警逻辑与数据记录；UI 层仅通过定时器驱动推进仿真，并使用 \verb|snapshot()| 获取只读快照用于绘制与控件更新，从而降低耦合、便于迭代。
+
+\subsection{模块划分与职责}
+\begin{itemize}
+  \item \textbf{EngineSim（仿真与逻辑层）}
+  \begin{itemize}
+    \item \verb|updatePhysics()|：相位状态机 + 动力学更新 + 燃油消耗
+    \item \verb|simulateSensors()|：传感器输出 + 故障注入（复选框 \verb|faults[]|）
+    \item \verb|checkSystemLogic()|：告警判定、等级划分、紧急停机触发
+    \item \verb|recordData()|：飞行数据 CSV 与系统日志 TXT
+    \item \verb|snapshot()|：对 UI 提供统一快照（数值、有效性、告警等级、灯状态等）
+  \end{itemize}
+  \item \textbf{UI 层（Win32 消息驱动）}
+  \begin{itemize}
+    \item \verb|WM_TIMER|：周期性推进仿真 \verb|tickMany(7)|，刷新 \verb|gUi|
+    \item \verb|UpdateUiWidgets()|：更新相位条、燃油框、告警条文本，并触发局部重绘
+    \item \verb|GaugeProc/DrawGaugeAero()|：每个仪表控件内部双缓冲绘制（GDI+）
+  \end{itemize}
+\end{itemize}
+
+\subsection{数据流与控制流}
+\begin{itemize}
+  \item \textbf{输入控制}：按钮（START/STOP/THRUST$\pm$）与故障复选框 $\rightarrow$ 修改 \verb|EngineSim| 内部指令（\verb|V_cmd|）和故障位（\verb|faults[]|）。
+  \item \textbf{时间推进}：\verb|WM_TIMER(IDT_TICK)| 每 33ms 触发一次，内部调用 \verb|tickMany(7)|（以 \verb|dt=0.005s| 做更细粒度推进）。
+  \item \textbf{快照刷新}：\verb|gUi = gSim.snapshot()| 将仿真状态转为 UI 需要的数值与等级。
+  \item \textbf{显示更新}：\verb|UpdateUiWidgets()| 更新静态控件文本，\verb|InvalidateUi()| 仅使相关控件重绘，减少闪烁与开销。
+\end{itemize}
+
+\subsection{顶层结构设计图}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{adc.pdf}
+  \caption{系统顶层架构示意图}
+  \label{fig:arch}
+\end{figure}
+
+如图~\ref{fig:arch} 所示，系统采用分层架构。
+
+\subsection{关键设计点}
+\begin{enumerate}
+  \item \textbf{相位状态机}：\verb|Stopped -> Starting1 -> Starting2 -> Steady -> Stopping|，以 \verb|phaseElapsed| 控制阶段时长和切换条件，使逻辑清晰可扩展。
+  \item \textbf{高频仿真 / 低频 UI}：仿真 \verb|dt=0.005s|，UI 33ms 刷新；每帧推进多步减少数值跳变并保持运行平滑。
+  \item \textbf{快照隔离}：UI 仅依赖 \verb|UiSnapshot|，避免 UI 直接访问仿真内部变量，降低耦合。
+  \item \textbf{局部双缓冲绘制}：每个仪表控件内部使用兼容位图双缓冲并 \verb|BitBlt| 上屏，减少重绘闪烁。
+\end{enumerate}
+
+\section{主要功能实现}
+\subsection{发动机仿真}
+\begin{itemize}
+  \item \textbf{Starting1}：N 线性上升、燃油流量线性上升、EGT 随时间增大，持续 2s。
+  \item \textbf{Starting2}：使用对数函数 \verb|log10| 形成“上升趋缓”的曲线，达到 N1 $\ge 95\%$ 进入稳态。
+  \item \textbf{Steady}：以 \verb|V_cmd| 作为目标推力，采用插值跟踪 \verb|lerp|，并加入小幅噪声模拟正常波动。
+  \item \textbf{Stopping}：以指数形式衰减 N 与 EGT（\verb|pow(stop_a, x)|），完成停机回到停止状态。
+\end{itemize}
+
+\subsection{传感器与故障注入}
+\begin{itemize}
+  \item 传感器：N1（左右各两路）、EGT（左右各两路）、燃油量、燃油流量。
+  \item 故障注入：通过 \verb|faults[i]| 将读数置为无效（如 -1/-10）或强制超限（如 N1=121、EGT=1110），用于验证告警逻辑与紧急停机。
+\end{itemize}
+
+\subsection{告警系统与显示}
+\begin{itemize}
+  \item 告警分类：传感器单路/双路故障、双发关键传感器失效、燃油低/燃油传感器失效/流量超限、超速、启动过热、稳态过热。
+  \item 告警等级：琥珀（Level 1）与红色（Level 2），由 \verb|getWarningLevel| 映射。
+  \item 告警保持：每条告警携带 \verb|expireTime|，重复触发会刷新过期时间（默认保持 5s），提升可读性与稳定性。
+  \item 显示：告警条为 \textbf{STATIC 非滚动}，背景与字体颜色随 \verb|maxLvl| 变化；仪表颜色按各自等级独立变色。
+\end{itemize}
+
+\section{开发过程中遇到的问题及解决方案}
+\subsection{问题 1：界面闪烁（flicker）}
+\textbf{原因}：Win32 默认背景擦除 + 频繁重绘会导致明显闪烁，尤其是带子控件时。\\
+\textbf{解决方案}：
+\begin{itemize}
+  \item 主窗口 \verb|WM_ERASEBKGND| 返回 1，避免不必要背景擦除。
+  \item 仪表控件内部采用 \textbf{双缓冲}（\verb|CreateCompatibleBitmap| + \verb|BitBlt|）。
+  \item 仅局部 \verb|InvalidateRect|（仪表/告警/燃油/灯等），避免整窗重绘。
+\end{itemize}
+
+\subsection{问题 2：告警抖动与瞬时消失}
+\textbf{原因}：阈值附近与噪声引起告警频繁出现/消失；并且真实航空告警通常会保持一定时间。\\
+\textbf{解决方案}：
+\begin{itemize}
+  \item 引入 \verb|expireTime|，告警默认保持 5s；若再次触发则刷新过期时间。
+  \item 日志写入加入限频 \verb|lastLogTime[id]|，避免同类告警刷屏。
+\end{itemize}
+
+\subsection{问题 3：传感器失效时平均值计算不可靠}
+\textbf{原因}：双路冗余传感器可能部分失效，若直接平均会混入无效值。\\
+\textbf{解决方案}：使用 \verb|avg2| 统一处理：
+\begin{itemize}
+  \item 若两路都无效，返回 -1 表示不可用；
+  \item 若仅一路有效，则使用该路值；
+  \item 若两路有效，则取均值。
+\end{itemize}
+并在 UI 中对 \verb|value<0| 显示 \verb|---| 以提示数据无效。
+
+\subsection{问题 4：启动与稳态阈值不同导致显示/逻辑不一致}
+\textbf{原因}：EGT 的告警阈值在启动阶段与稳态阶段不同，若不区分会导致误告警或显示不真实。\\
+\textbf{解决方案}：在告警判定与仪表限制区段绘制中同时读取 \verb|phase|：
+\begin{itemize}
+  \item 启动阶段：850/1000（琥珀/红）
+  \item 稳态阶段：950/1100（琥珀/红）
+\end{itemize}
+
+\section{智慧编程工具在此次开发中的作用}
+\begin{itemize}
+  \item \textbf{快速搭建 Win32/GDI+ 样板}：控件创建、GDI+ 初始化与资源管理等样板代码复杂且易出错，工具可快速生成可运行骨架。
+  \item \textbf{辅助定位闪烁问题}：针对 Win32 重绘链路、\verb|WM_ERASEBKGND|、双缓冲策略等给出工程化建议并快速验证。
+  \item \textbf{提升迭代效率}：对 UI 样式与告警条交互方式的频繁调整，能够快速得到“最小改动”版本并保证可编译运行。
+\end{itemize}
+
+\section{心得体会}
+\begin{itemize}
+  \item 分层设计（仿真内核 vs UI 渲染）能显著降低耦合，便于扩展更多仪表与告警类型。
+  \item 告警系统的保持时间、等级优先、限频日志等属于关键工程细节，决定系统是否“像真实 EICAS”。
+  \item Win32 图形开发需要特别关注重绘与资源生命周期；通过局部双缓冲和减少背景擦除可有效控制闪烁。
+\end{itemize}
+
+\section{源代码的组织结构}
+本项目当前为单文件版本，逻辑上可分为：
+\begin{itemize}
+  \item \textbf{EngineSim}：仿真/传感器/告警/数据记录
+  \item \textbf{UI Globals}：控件 ID、全局快照 \verb|gUi|、字体与刷子资源
+  \item \textbf{Gauge}：仪表控件窗口类、\verb|DrawGaugeAero| 绘制函数
+  \item \textbf{Main Window}：\verb|WndProc|、\verb|UpdateUiWidgets|、\verb|InvalidateUi|
+  \item \textbf{Entry}：\verb|wWinMain| 与 \verb|main|
+\end{itemize}
+
+\subsection{代码结构设计图}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{abc.pdf}
+  \caption{代码架构示意图}
+  \label{fig:code-arch}
+\end{figure}
+
+\end{document}
